@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [d1xks]
+        target: [beyond0lte, beyond1lte, beyond2lte, beyondx]
 
     steps:
       - name: Checkout source

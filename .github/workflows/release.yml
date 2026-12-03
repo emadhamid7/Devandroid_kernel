@@ -4,6 +4,10 @@ name: Release DevandroidKRNL
 on:
   workflow_dispatch:
     inputs:
+      run_id:
+        description: "Build workflow Run ID"
+        required: true
+        type: string
       tag:
         description: "Release tag (e.g. v1.0)"
         required: true
@@ -23,25 +27,29 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
-      - name: Download all kernel artifacts
+      - name: Download kernel artifacts
         uses: actions/download-artifact@v6
         with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.run_id }}
           pattern: kernel-*
           path: release
-          merge-multiple: false
+          merge-multiple: true
 
-      - name: List release files
+      - name: Verify artifacts
         run: |
           find release -type f -name '*.zip' -print
+          test "$(find release -type f -name '*.zip' | wc -l)" -eq 4
 
-      - name: Create GitHub Release
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag }}
           name: DevandroidKRNL ${{ inputs.tag }}
           prerelease: ${{ inputs.prerelease }}
           generate_release_notes: true
-          files: release/**/*.zip
+          files: release/*.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           
